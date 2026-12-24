@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; img-src 'self' data:; media-src blob:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#10141a">
+<meta name="description" content="Análisis acústico local de un ruido agudo en una Hyosung Beaver 125.">
+<title>MotoNoise</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2310141a'/%3E%3Cpath d='M6 16h4l3-8 5 16 3-8h5' fill='none' stroke='%23ff7a59' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>MotoNoise</h1>
+    <p>Hyosung Beaver 125, 2014</p>
+  </header>
+
+  <section id="capture" aria-label="Grabación">
+    <div id="idle">
+      <button id="record" class="primary" type="button">Grabar</button>
+      <input id="file" class="visually-hidden" type="file" accept="audio/*,.m4a,.mp3,.wav,.aac,.caf">
+      <label class="button" for="file">Importar grabación</label>
+      <label class="field">Duración
+        <select id="length"><option value="30">30 segundos</option><option value="60">1 minuto</option><option value="120">2 minutos</option></select>
+      </label>
+      <p class="hint">Pulsa Grabar con la moto parada. Tienes 10 segundos para dejar el teléfono sujeto o dárselo a alguien, y se detiene solo. No lo toques mientras conduces.</p>
+      <p class="hint">Si el iPhone va a ir bloqueado en un bolsillo, usa Notas de Voz y luego importa el archivo.</p>
+    </div>
+    <div id="live" hidden>
+      <p id="phase" role="status"></p>
+      <p id="clock" aria-live="off"></p>
+      <div id="meter" aria-hidden="true"><i></i></div>
+      <button id="stop" type="button">Cancelar</button>
+    </div>
+    <p id="busy" role="status" hidden>Analizando en tu teléfono…</p>
+    <p id="error" role="alert" hidden></p>
+  </section>
+
+  <section id="results" hidden aria-label="Resultado">
+    <div class="block">
+      <h2>Calidad: <span id="quality"></span></h2>
+      <ul id="issues"></ul>
+      <p id="verdict" hidden></p>
+      <button id="again" type="button" hidden>Hacer otra grabación</button>
+    </div>
+
+    <figure class="block" id="specBlock">
+      <div class="spec">
+        <canvas id="spec" role="img" aria-label="Espectrograma de la grabación"></canvas>
+        <div id="marker" hidden></div>
+        <span class="tick t12">12 kHz</span><span class="tick t6">6</span><span class="tick t0">0</span>
+      </div>
+      <div class="time"><span>0 s</span><span id="endTime"></span></div>
+      <figcaption id="specCaption"></figcaption>
+    </figure>
+
+    <div class="block players">
+      <div><p>Original</p><audio id="original" controls playsinline></audio></div>
+      <div id="isolatedBox"><p>Ruido agudo separado</p><audio id="isolated" controls playsinline></audio>
+        <p class="hint">Separación aproximada y con el volumen aumentado. Pueden quedar restos de motor o viento.</p></div>
+    </div>
+
+    <div id="findings">
+      <div class="block">
+        <h2 id="character"></h2>
+        <dl>
+          <div><dt>Frecuencia principal</dt><dd id="freq"></dd></div>
+          <div><dt>Repetición</dt><dd id="rate"></dd></div>
+          <div><dt>Intensidad sobre el fondo</dt><dd id="strength"></dd></div>
+          <div><dt>Presencia</dt><dd id="presence"></dd></div>
+        </dl>
+      </div>
+
+      <div class="block">
+        <h2>Posibles causas</h2>
+        <div class="context">
+          <label class="field">Velocidad aproximada
+            <select id="speed"><option value="">No lo sé</option><option value="10">10 km/h</option><option value="15">15 km/h</option><option value="20">20 km/h</option><option value="25">25 km/h</option><option value="30">30 km/h</option><option value="40">40 km/h</option></select></label>
+          <label class="field">Al frenar suavemente
+            <select id="braking"><option value="">No lo sé</option><option value="cambia">El ruido cambia</option><option value="igual">Sigue igual</option></select></label>
+          <label class="field">Empujándola con el motor apagado
+            <select id="engineOff"><option value="">No lo he probado</option><option value="si">Se oye</option><option value="no">No se oye</option></select></label>
+        </div>
+        <ol id="causes"></ol>
+        <p id="uncertainty"></p>
+        <p class="warning">Si la frenada se nota distinta, una rueda se calienta o el ruido empeora, no sigas usando la moto hasta que la revisen.</p>
+      </div>
+
+      <div class="block">
+        <h2>Resumen para el mecánico</h2>
+        <pre id="summary"></pre>
+        <div class="row"><button id="share" class="primary" type="button">Compartir</button><button id="copy" type="button">Copiar</button></div>
+      </div>
+    </div>
+  </section>
+
+  <footer>El audio se analiza en tu teléfono y no se envía a ningún sitio.</footer>
+</main>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
